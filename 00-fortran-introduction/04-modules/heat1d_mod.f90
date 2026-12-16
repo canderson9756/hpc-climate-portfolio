@@ -2,7 +2,7 @@ module heat1d_mod
   use, intrinsic :: iso_fortran_env, only: dp => real64
   implicit none
   private
-  public :: dp, step_ftcs
+  public :: dp, step_ftcs, l2_error
 
 contains
 
@@ -13,7 +13,7 @@ contains
     real(dp), intent(in) :: u(:)
     real(dp) :: error
 
-    error = sqrt((1/size(u) * sum((u-uexact)**2)))
+    error = sqrt(sum((u-uexact)**2)/size(u))
   end function l2_error
 
   ! Advance u by one forward-time, centred-space step of u_t = nu * u_xx.
