@@ -2,7 +2,7 @@ module heat1d_mod
   use, intrinsic :: iso_fortran_env, only: dp => real64
   implicit none
   private
-  public :: dp, step_ftcs, l2_error
+  public :: dp, step_ftcs, l2_error, write_csv
 
 contains
 
@@ -27,5 +27,18 @@ contains
     ! completely before assignment, so this is a correct explicit update.
     u(2:n-1) = u(2:n-1) + r * (u(3:n) - 2.0_dp * u(2:n-1) + u(1:n-2))
   end subroutine step_ftcs
+
+  ! Add the results to a csv so that it can be plotted using python
+  subroutine write_csv(filename, x, u)
+    character(len=*), intent(in) :: filename
+    real(dp), intent(in) :: x(:), u(:)
+    integer :: unit, i
+
+    open(newunit=unit, file=filename, action='write')
+    do i = 1, size(x)
+        write(unit, '(es23.15, ",", es23.15)') x(i), u(i)
+    end do    
+    close(unit)
+  end subroutine write_csv
 
 end module heat1d_mod
